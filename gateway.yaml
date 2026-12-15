@@ -1,0 +1,46 @@
+x   apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: eip-sc-automation-backend
+spec:
+  gatewayClassName: traefik
+  listeners:
+   - name: http
+   port: 80 # confirm port per your cluster
+   protocol: HTTP
+ - name: https
+   port: 443 # confirm port per your cluster
+   protocol: HTTPS
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: eip-sc-automation-backend-route
+spec:
+  parentRefs:
+  - name: eip-sc-automation-backend
+  hostnames:
+    #replace the host with the DNS alias that you used in DDI
+  - sc-automations.intel.com
+  rules:
+ # Rule 1: Redirect HTTP to HTTPS
+  - matches:
+    - path:
+        type: PathPrefix
+        value: /
+      headers:
+      - name: x-forwarded-proto
+        value: http
+    filters:
+    - type: RequestRedirect
+      requestRedirect:
+        scheme: https
+        statusCode: 301
+  # Rule 2: Serve HTTPS traffic normally
+  - matches:
+    - path:
+        type: PathPrefix
+        value: /
+    backendRefs:
+    - name: eip-sc-automation-backend-svc
+      port: 80
