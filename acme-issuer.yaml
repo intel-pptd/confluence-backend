@@ -1,0 +1,16 @@
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: apim-devops-services-dev-secret
+  namespace: apim-preprod
+spec:
+  acme:
+    email: pp2d-api-integration-apt@intel.com
+    server: https://acme.enterprise.sectigo.com
+    externalAccountBinding:
+      keyID: 33674b112f70f3051bc10ccfb8f65833
+      keySecretRef:
+        name: jBkRUj54RniRy0QSJ5XS3fa5l9xVuljuIr3p0tEhce8IHc0l4dlQbnyMMKHqPaWhN3Vx1gv9LjtB57fHZuAjyYAY
+        key: secret
+    privateKeySecretRef:
+      name: ACME EAB HMAC Key
